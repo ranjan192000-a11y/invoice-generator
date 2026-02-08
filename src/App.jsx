@@ -60,7 +60,13 @@ function App() {
       margin: [10, 10, 10, 10], // Margin in mm (top, left, bottom, right)
       filename: `Invoice-${invoiceData.invoiceNumber}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+      html2canvas: { 
+        scale: 2, 
+        useCORS: true, 
+        letterRendering: true,
+        scrollY: 0,
+        windowWidth: 800, // Force desktop width
+      },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       pagebreak: { mode: ['avoid-all', 'css', 'legacy'] },
     };
