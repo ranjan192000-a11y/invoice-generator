@@ -1,9 +1,23 @@
-import React, { forwardRef } from 'react';
-import { QRCodeCanvas } from 'qrcode.react';
+import React, { forwardRef, useEffect, useState } from 'react';
+import QRCode from 'qrcode'; // Import default export from 'qrcode' library
 
 const InvoicePreview = forwardRef(({ data }, ref) => {
   const subtotal = data.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
   const total = subtotal; // Can add tax logic here later
+  const [qrCodeUrl, setQrCodeUrl] = useState('');
+
+  useEffect(() => {
+    if (data.invoiceType === 'Postpaid' && data.upiId) {
+      const upiUrl = `upi://pay?pa=${data.upiId}&pn=${encodeURIComponent(data.companyName)}&am=${total.toFixed(2)}&cu=INR`;
+      QRCode.toDataURL(upiUrl, { width: 96, margin: 0 }, (err, url) => {
+        if (!err) {
+          setQrCodeUrl(url);
+        }
+      });
+    } else {
+      setQrCodeUrl('');
+    }
+  }, [data.invoiceType, data.upiId, data.companyName, total]);
 
   return (
     <div className="w-full max-w-[210mm] mx-auto bg-white shadow-2xl overflow-hidden" style={{ minHeight: '297mm' }}>
@@ -97,14 +111,11 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
                 </div>
               </div>
 
-              {data.invoiceType === 'Postpaid' && data.upiId && (
+              {data.invoiceType === 'Postpaid' && data.upiId && qrCodeUrl && (
                 <div className="flex-none">
                   <h4 className="font-semibold text-gray-500 text-xs uppercase tracking-wider mb-3 text-center">Scan & Pay</h4>
                   <div className="bg-white p-2 rounded-lg border border-gray-200 shadow-sm inline-block">
-                    <QRCodeCanvas
-                      value={`upi://pay?pa=${data.upiId}&pn=${encodeURIComponent(data.companyName)}&am=${total.toFixed(2)}&cu=INR`}
-                      size={96}
-                    />
+                    <img src={qrCodeUrl} alt="UPI QR Code" style={{ width: '96px', height: '96px' }} />
                   </div>
                   <p className="text-gray-500 text-[10px] mt-2 text-center font-mono">{data.upiId}</p>
                 </div>
