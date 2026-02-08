@@ -121,8 +121,8 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
               {data.invoiceType === 'Postpaid' && data.upiId && qrCodeUrl && (
                 <div className="flex-none">
                   <h4 className="font-semibold text-gray-500 text-xs uppercase tracking-wider mb-3 text-center">Scan & Pay</h4>
-                  <div className="bg-white p-2 rounded-lg border border-gray-200 shadow-sm inline-block">
-                    <img src={qrCodeUrl} alt="UPI QR Code" style={{ width: '96px', height: '96px' }} />
+                  <div className="bg-white p-2 rounded-lg border border-gray-200 shadow-sm block w-fit">
+                    <img src={qrCodeUrl} alt="UPI QR Code" style={{ width: '100%', height: 'auto', maxWidth: '96px', display: 'block' }} />
                   </div>
                   <p className="text-gray-500 text-[10px] mt-2 text-center font-mono">{data.upiId}</p>
                 </div>
