@@ -9,7 +9,14 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
   useEffect(() => {
     if (data.invoiceType === 'Postpaid' && data.upiId) {
       const upiUrl = `upi://pay?pa=${data.upiId}&pn=${encodeURIComponent(data.companyName)}&am=${total.toFixed(2)}&cu=INR`;
-      QRCode.toDataURL(upiUrl, { width: 96, margin: 0 }, (err, url) => {
+      QRCode.toDataURL(upiUrl, { 
+        width: 128,
+        margin: 1, 
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      }, (err, url) => {
         if (!err) {
           setQrCodeUrl(url);
         }
