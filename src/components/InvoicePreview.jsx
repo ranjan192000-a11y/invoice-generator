@@ -11,7 +11,14 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
         <div className="flex justify-between items-start mb-12">
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">INVOICE</h1>
-            <p className="text-gray-500 text-sm">#{data.invoiceNumber}</p>
+            <div className="flex items-center gap-3">
+              <p className="text-gray-500 text-sm">#{data.invoiceNumber}</p>
+              <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
+                data.invoiceType === 'Prepaid' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+              }`}>
+                {data.invoiceType}
+              </span>
+            </div>
           </div>
           <div className="text-right">
             <h2 className="text-xl font-bold text-gray-800">{data.companyName}</h2>
@@ -78,9 +85,44 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
         </div>
 
         {/* Footer */}
-        <div className="mt-auto pt-8 border-t border-gray-200 text-center text-gray-500 text-sm">
-          <p>Thank you for your business!</p>
-          <p className="mt-2">Payment is due within 15 days.</p>
+        {/* Additional Info & Signature */}
+        <div className="grid grid-cols-2 gap-8 mb-8 border-t border-gray-200 pt-8">
+          <div className="text-left">
+            <div className="mb-6">
+              <h4 className="font-bold text-gray-800 mb-2">Payment Details</h4>
+              <p className="text-gray-600 text-sm whitespace-pre-line">{data.paymentMethod}</p>
+            </div>
+            
+            {data.notes && (
+              <div className="mb-6">
+                <h4 className="font-bold text-gray-800 mb-2">Notes</h4>
+                <p className="text-gray-600 text-sm whitespace-pre-line">{data.notes}</p>
+              </div>
+            )}
+            
+            {data.terms && (
+              <div>
+                <h4 className="font-bold text-gray-800 mb-2">Terms & Conditions</h4>
+                <p className="text-gray-600 text-sm whitespace-pre-line">{data.terms}</p>
+              </div>
+            )}
+          </div>
+          
+          <div className="flex flex-col justify-end items-end">
+            <div className="text-center">
+              <div className="mb-2 text-xl font-medium text-gray-800 italic capitalize" style={{ fontFamily: '"Great Vibes", cursive' }}>
+                {data.signatory}
+              </div>
+              <div className="border-t border-gray-800 w-48 pt-2">
+                <p className="text-sm font-semibold text-gray-800">Authorized Signatory</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-auto pt-4 text-center text-gray-500 text-xs border-t border-gray-100">
+          <p>This is a computer-generated invoice and requires no signature.</p>
         </div>
       </div>
     </div>

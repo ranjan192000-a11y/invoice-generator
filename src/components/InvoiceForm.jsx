@@ -128,6 +128,77 @@ const InvoiceForm = ({ data, onChange, onItemChange, onAddItem, onRemoveItem }) 
           <Plus size={20} /> Add Item
         </button>
       </div>
+
+      {/* Additional Details */}
+      <div className="space-y-4 pt-6 border-t border-gray-200">
+        <h3 className="text-lg font-semibold text-gray-700">Additional Details</h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Payment Method */}
+          <div className="col-span-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Payment Method / Bank Details</label>
+            <textarea
+              name="paymentMethod"
+              value={data.paymentMethod}
+              onChange={onChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-32 resize-none"
+              placeholder="Enter bank details, UPI ID, etc."
+            />
+          </div>
+
+          {/* Invoice Type & Signatory */}
+          <div className="col-span-1 space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Invoice Type</label>
+              <select
+                name="invoiceType"
+                value={data.invoiceType}
+                onChange={onChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="Postpaid">Postpaid</option>
+                <option value="Prepaid">Prepaid</option>
+              </select>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Authorized Signatory Name</label>
+              <input
+                type="text"
+                name="signatory"
+                value={data.signatory}
+                onChange={onChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g. Ankit Raj"
+              />
+            </div>
+          </div>
+          
+          {/* Notes */}
+          <div className="col-span-1 md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+            <textarea
+              name="notes"
+              value={data.notes}
+              onChange={onChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-20"
+              placeholder="Additional notes for the client..."
+            />
+          </div>
+
+          {/* Terms & Conditions */}
+          <div className="col-span-1 md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Terms & Conditions</label>
+            <textarea
+              name="terms"
+              value={data.terms}
+              onChange={onChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-24"
+              placeholder="Enter terms and conditions..."
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

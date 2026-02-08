@@ -1,24 +1,32 @@
-import React, { useState, useRef } from 'react';
-import { Download, Printer } from 'lucide-react';
-import html2pdf from 'html2pdf.js';
-import InvoiceForm from './components/InvoiceForm';
-import InvoicePreview from './components/InvoicePreview';
+import React, { useState, useRef } from "react";
+import { Download, Printer } from "lucide-react";
+import html2pdf from "html2pdf.js";
+import InvoiceForm from "./components/InvoiceForm";
+import InvoicePreview from "./components/InvoicePreview";
 
 function App() {
   const [invoiceData, setInvoiceData] = useState({
-    companyName: 'inook.in',
-    founderName: 'Ankit Raj',
-    msmeNumber: 'UDYAM-PB-11-0045976',
-    address: 'Lovely Professional University',
-    mobileNumber: '6207464174',
-    clientName: '',
-    clientAddress: '',
-    invoiceNumber: 'INV-001',
-    date: new Date().toISOString().split('T')[0],
-    dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    companyName: "inook.in",
+    founderName: "Ankit Raj",
+    msmeNumber: "UDYAM-PB-11-0045976",
+    address: "Lovely Professional University",
+    mobileNumber: "6207464174",
+    clientName: "",
+    clientAddress: "",
+    invoiceNumber: "INV-001",
+    date: new Date().toISOString().split("T")[0],
+    dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0],
     items: [
-      { description: 'Web Development Services', quantity: 1, price: 5000 },
+      { description: "Web Development Services", quantity: 1, price: 5000 },
     ],
+    paymentMethod:
+      "Bank Name: HDFC Bank\nAccount No: 1234567890\nIFSC: HDFC0001234",
+    invoiceType: "Postpaid",
+    notes: "Thank you for your business!",
+    terms: "Please pay within 15 days of receiving this invoice.",
+    signatory: "Ankit Raj",
   });
 
   const invoiceRef = useRef();
@@ -37,7 +45,7 @@ function App() {
   const addItem = () => {
     setInvoiceData({
       ...invoiceData,
-      items: [...invoiceData.items, { description: '', quantity: 1, price: 0 }],
+      items: [...invoiceData.items, { description: "", quantity: 1, price: 0 }],
     });
   };
 
@@ -51,9 +59,9 @@ function App() {
     const opt = {
       margin: 0,
       filename: `Invoice-${invoiceData.invoiceNumber}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
+      image: { type: "jpeg", quality: 0.98 },
       html2canvas: { scale: 2, useCORS: true },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
     };
 
     html2pdf().set(opt).from(element).save();
@@ -65,7 +73,8 @@ function App() {
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
           <h1 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-            <span className="bg-blue-600 text-white p-1 rounded">IG</span> Invoice Generator
+            <span className="bg-blue-600 text-white p-1 rounded">IG</span>{" "}
+            Invoice Generator
           </h1>
           <button
             onClick={handleDownloadPDF}
