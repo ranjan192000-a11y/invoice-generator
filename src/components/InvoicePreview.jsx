@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 
 const InvoicePreview = forwardRef(({ data }, ref) => {
   const subtotal = data.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
@@ -86,11 +87,28 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
 
         {/* Footer */}
         {/* Additional Info & Signature */}
-        <div className="grid grid-cols-2 gap-8 mb-8 border-t border-gray-200 pt-8">
+        <div className="grid grid-cols-2 gap-8 mb-8 border-t border-gray-200 pt-8" style={{ pageBreakInside: 'avoid' }}>
           <div className="text-left">
-            <div className="mb-6">
-              <h4 className="font-bold text-gray-800 mb-2">Payment Details</h4>
-              <p className="text-gray-600 text-sm whitespace-pre-line">{data.paymentMethod}</p>
+            <div className="flex justify-between items-start gap-12 mb-8 bg-gray-50/50 p-6 rounded-lg border border-gray-100">
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-500 text-xs uppercase tracking-wider mb-3">Bank Details</h4>
+                <div className="text-gray-900 text-sm leading-relaxed whitespace-pre-line font-medium border-l-2 border-blue-500 pl-4">
+                  {data.paymentMethod}
+                </div>
+              </div>
+
+              {data.invoiceType === 'Postpaid' && data.upiId && (
+                <div className="flex-none">
+                  <h4 className="font-semibold text-gray-500 text-xs uppercase tracking-wider mb-3 text-center">Scan & Pay</h4>
+                  <div className="bg-white p-2 rounded-lg border border-gray-200 shadow-sm inline-block">
+                    <QRCodeCanvas
+                      value={`upi://pay?pa=${data.upiId}&pn=${encodeURIComponent(data.companyName)}&am=${total.toFixed(2)}&cu=INR`}
+                      size={96}
+                    />
+                  </div>
+                  <p className="text-gray-500 text-[10px] mt-2 text-center font-mono">{data.upiId}</p>
+                </div>
+              )}
             </div>
             
             {data.notes && (

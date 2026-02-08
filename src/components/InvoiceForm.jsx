@@ -161,6 +161,20 @@ const InvoiceForm = ({ data, onChange, onItemChange, onAddItem, onRemoveItem }) 
               </select>
             </div>
             
+            {data.invoiceType === 'Postpaid' && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">UPI ID for QR Code</label>
+                <input
+                  type="text"
+                  name="upiId"
+                  value={data.upiId}
+                  onChange={onChange}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g. yourname@upi"
+                />
+              </div>
+            )}
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Authorized Signatory Name</label>
               <input
