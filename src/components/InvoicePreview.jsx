@@ -1,53 +1,55 @@
-import React, { forwardRef, useEffect, useState } from 'react';
-import QRCode from 'qrcode'; // Import default export from 'qrcode' library
+import React, { forwardRef } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 
-const InvoicePreview = forwardRef(({ data }, ref) => {
+const InvoicePreview = forwardRef(({ company, data }, ref) => {
   const subtotal = data.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
   const total = subtotal; // Can add tax logic here later
-  const [qrCodeUrl, setQrCodeUrl] = useState('');
 
-  useEffect(() => {
-    if (data.invoiceType === 'Postpaid' && data.upiId) {
-      const upiUrl = `upi://pay?pa=${data.upiId}&pn=${encodeURIComponent(data.companyName)}&am=${total.toFixed(2)}&cu=INR`;
-      QRCode.toDataURL(upiUrl, { 
-        width: 128,
-        margin: 1, 
-        color: {
-          dark: '#000000',
-          light: '#FFFFFF'
-        }
-      }, (err, url) => {
-        if (!err) {
-          setQrCodeUrl(url);
-        }
-      });
-    } else {
-      setQrCodeUrl('');
+  // QR content: UPI payment link if UPI ID set, else invoice summary for verification.
+  // Always ensure non-empty value so the QR library never receives empty string.
+  const qrValue = (() => {
+    const upiId = (company.upiId || '').trim();
+    if (upiId && data.status !== 'Paid') {
+      try {
+        const pn = encodeURIComponent((company.founderName || company.companyName || 'Merchant').replace(/\s+/g, ' ').trim());
+        const am = total.toFixed(2);
+        const tn = encodeURIComponent(`Invoice ${data.invoiceNumber}`);
+        return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${pn}&am=${am}&tn=${tn}`;
+      } catch {
+        // fallback to plain text if URL build fails
+      }
     }
-  }, [data.invoiceType, data.upiId, data.companyName, total]);
+    return `INVOICE ${data.invoiceNumber}\nAmount: ₹${total.toFixed(2)}\nDate: ${data.date}\n${company.companyName || ''}`;
+  })();
+
+  const safeQrValue = qrValue && String(qrValue).trim() ? qrValue : `INVOICE ${data.invoiceNumber}\nAmount: ₹${total.toFixed(2)}`;
 
   return (
-    <div className="w-full max-w-[210mm] mx-auto bg-white shadow-2xl overflow-hidden" style={{ minHeight: '297mm' }}>
-      <div ref={ref} className="p-8 md:p-12 bg-white" id="invoice-preview">
+    <div
+      className="bg-white shadow-2xl overflow-hidden relative mx-auto"
+      style={{ width: '210mm', minWidth: '210mm', minHeight: '297mm' }}
+    >
+      <div ref={ref} className="p-4 sm:p-6 md:p-8 lg:p-12 bg-white relative" id="invoice-preview">
+        
+        {/* PAID Stamp */}
+        {data.status === 'Paid' && (
+          <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 border-4 border-red-600 text-red-600 text-6xl font-black px-4 py-2 opacity-50 rotate-[-15deg] pointer-events-none z-10">
+            PAID
+          </div>
+        )}
+
         {/* Header */}
         <div className="flex justify-between items-start mb-12">
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">INVOICE</h1>
-            <div className="flex items-center gap-3">
-              <p className="text-gray-500 text-sm">#{data.invoiceNumber}</p>
-              <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
-                data.invoiceType === 'Prepaid' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
-              }`}>
-                {data.invoiceType}
-              </span>
-            </div>
+            <p className="text-gray-500 text-sm">#{data.invoiceNumber}</p>
           </div>
           <div className="text-right">
-            <h2 className="text-xl font-bold text-gray-800">{data.companyName}</h2>
-            <p className="text-gray-600 text-sm">{data.founderName}</p>
-            <p className="text-gray-600 text-sm">{data.address}</p>
-            <p className="text-gray-600 text-sm">Mobile: {data.mobileNumber}</p>
-            <p className="text-gray-600 text-sm">MSME: {data.msmeNumber}</p>
+            <h2 className="text-xl font-bold text-gray-800">{company.companyName}</h2>
+            <p className="text-gray-600 text-sm">{company.founderName}</p>
+            <p className="text-gray-600 text-sm">{company.address}</p>
+            <p className="text-gray-600 text-sm">Mobile: {company.mobileNumber}</p>
+            <p className="text-gray-600 text-sm">MSME: {company.msmeNumber}</p>
           </div>
         </div>
 
@@ -58,8 +60,8 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
             <p className="text-lg font-bold text-gray-900">{data.clientName || 'Client Name'}</p>
             <p className="text-gray-600 max-w-xs">{data.clientAddress || 'Client Address'}</p>
           </div>
-          <div className="text-right">
-            <div className="mb-2">
+          <div className="text-right space-y-2">
+            <div>
               <span className="text-sm font-semibold text-gray-500 uppercase tracking-wider mr-4">Date:</span>
               <span className="text-gray-900">{data.date}</span>
             </div>
@@ -67,11 +69,31 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
               <span className="text-sm font-semibold text-gray-500 uppercase tracking-wider mr-4">Due Date:</span>
               <span className="text-gray-900">{data.dueDate}</span>
             </div>
+            {data.status === 'Paid' && (
+              <div className="pt-2">
+                <div>
+                    <span className="text-sm font-semibold text-gray-500 uppercase tracking-wider mr-4">Status:</span>
+                    <span className="text-green-600 font-bold uppercase">PAID</span>
+                </div>
+                 {data.paymentMethod && (
+                    <div>
+                        <span className="text-sm font-semibold text-gray-500 uppercase tracking-wider mr-4">Method:</span>
+                        <span className="text-gray-900">{data.paymentMethod}</span>
+                    </div>
+                 )}
+                 {data.paymentDate && (
+                    <div>
+                        <span className="text-sm font-semibold text-gray-500 uppercase tracking-wider mr-4">Paid On:</span>
+                        <span className="text-gray-900">{data.paymentDate}</span>
+                    </div>
+                 )}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Items Table */}
-        <table className="w-full mb-12">
+        <table className="w-full mb-4">
           <thead>
             <tr className="border-b-2 border-gray-800">
               <th className="text-left py-3 text-sm font-semibold text-gray-800 uppercase tracking-wider">Description</th>
@@ -92,9 +114,30 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
           </tbody>
         </table>
 
-        {/* Totals */}
-        <div className="flex justify-end mb-12">
-          <div className="w-64">
+        {/* QR (left) + Totals (right) - same row, just below items */}
+        <div className="flex justify-between items-start gap-6 mb-12">
+          <div className="border border-gray-200 rounded-lg p-3 bg-gray-50/80 shrink-0">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+              {company.upiId && data.status !== 'Paid' ? 'Quick pay via UPI' : 'Invoice verification'}
+            </p>
+            <div className="flex gap-3 items-center">
+              <div className="bg-white p-1.5 rounded border border-gray-200" style={{ width: 88, height: 88 }}>
+                <QRCodeCanvas value={safeQrValue} size={88} level="M" style={{ width: 88, height: 88, display: 'block' }} />
+              </div>
+              <div className="text-xs text-gray-700 space-y-1 min-w-0">
+                <p className="font-semibold text-gray-900">Amount: ₹{total.toFixed(2)}</p>
+                {company.upiId && data.status !== 'Paid' && (
+                  <p className="text-gray-600 break-all">UPI: {company.upiId}</p>
+                )}
+                <p className="text-gray-500">
+                  {company.upiId && data.status !== 'Paid'
+                    ? 'Scan with UPI app to pay'
+                    : `Scan to verify #${data.invoiceNumber}`}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="w-64 shrink-0">
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Subtotal</span>
               <span className="font-medium text-gray-900">₹{subtotal.toFixed(2)}</span>
@@ -107,58 +150,9 @@ const InvoicePreview = forwardRef(({ data }, ref) => {
         </div>
 
         {/* Footer */}
-        {/* Additional Info & Signature */}
-        <div className="grid grid-cols-2 gap-8 mb-8 border-t border-gray-200 pt-8" style={{ pageBreakInside: 'avoid' }}>
-          <div className="text-left">
-            <div className="flex justify-between items-start gap-12 mb-8 bg-gray-50/50 p-6 rounded-lg border border-gray-100">
-              <div className="flex-1">
-                <h4 className="font-semibold text-gray-500 text-xs uppercase tracking-wider mb-3">Bank Details</h4>
-                <div className="text-gray-900 text-sm leading-relaxed whitespace-pre-line font-medium border-l-2 border-blue-500 pl-4">
-                  {data.paymentMethod}
-                </div>
-              </div>
-
-              {data.invoiceType === 'Postpaid' && data.upiId && qrCodeUrl && (
-                <div className="flex-none">
-                  <h4 className="font-semibold text-gray-500 text-xs uppercase tracking-wider mb-3 text-center">Scan & Pay</h4>
-                  <div className="bg-white p-2 rounded-lg border border-gray-200 shadow-sm block w-fit">
-                    <img src={qrCodeUrl} alt="UPI QR Code" style={{ width: '100%', height: 'auto', maxWidth: '96px', display: 'block' }} />
-                  </div>
-                  <p className="text-gray-500 text-[10px] mt-2 text-center font-mono">{data.upiId}</p>
-                </div>
-              )}
-            </div>
-            
-            {data.notes && (
-              <div className="mb-6">
-                <h4 className="font-bold text-gray-800 mb-2">Notes</h4>
-                <p className="text-gray-600 text-sm whitespace-pre-line">{data.notes}</p>
-              </div>
-            )}
-            
-            {data.terms && (
-              <div>
-                <h4 className="font-bold text-gray-800 mb-2">Terms & Conditions</h4>
-                <p className="text-gray-600 text-sm whitespace-pre-line">{data.terms}</p>
-              </div>
-            )}
-          </div>
-          
-          <div className="flex flex-col justify-end items-end">
-            <div className="text-center">
-              <div className="mb-2 text-xl font-medium text-gray-800 italic capitalize" style={{ fontFamily: '"Great Vibes", cursive' }}>
-                {data.signatory}
-              </div>
-              <div className="border-t border-gray-800 w-48 pt-2">
-                <p className="text-sm font-semibold text-gray-800">Authorized Signatory</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="mt-auto pt-4 text-center text-gray-500 text-xs border-t border-gray-100">
-          <p>This is a computer-generated invoice and requires no signature.</p>
+        <div className="mt-auto pt-8 border-t border-gray-200 text-center text-gray-500 text-sm">
+          <p>Thank you for your business!</p>
+          <p className="mt-2">Payment is due within 15 days.</p>
         </div>
       </div>
     </div>
