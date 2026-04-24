@@ -172,6 +172,20 @@ const InvoiceForm = ({ data, onChange, onItemChange, onAddItem, onRemoveItem }) 
           <Plus size={20} /> Add Item
         </button>
       </div>
+
+      {/* Footer Note */}
+      <div className="space-y-2 border-t pt-6">
+        <h3 className="text-lg font-semibold text-gray-700">Footer Note</h3>
+        <textarea
+          name="footerNote"
+          value={data.footerNote}
+          onChange={onChange}
+          rows={3}
+          placeholder="e.g. Thank you for your business! Payment is due within 15 days."
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"
+        />
+        <p className="text-xs text-gray-400">This message will appear at the bottom of your invoice.</p>
+      </div>
     </div>
   );
 };

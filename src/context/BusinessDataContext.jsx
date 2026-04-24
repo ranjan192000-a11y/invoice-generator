@@ -19,6 +19,9 @@ const defaultInvoice = {
   paymentMethod: '',
   paymentDate: new Date().toISOString().split('T')[0],
   items: [{ description: 'Web Development Services', quantity: 1, price: 5000 }],
+  discountType: 'percentage', // 'percentage' or 'fixed'
+  discountValue: 0,
+  footerNote: 'Thank you for your business!\nPayment is due within 15 days.',
 };
 
 const defaultAgreement = {

@@ -150,10 +150,13 @@ const InvoicePreview = forwardRef(({ company, data }, ref) => {
         </div>
 
         {/* Footer */}
-        <div className="mt-auto pt-8 border-t border-gray-200 text-center text-gray-500 text-sm">
-          <p>Thank you for your business!</p>
-          <p className="mt-2">Payment is due within 15 days.</p>
-        </div>
+        {data.footerNote && (
+          <div className="mt-auto pt-8 p-4 text-center text-gray-500 text-sm">
+            {data.footerNote.split('\n').map((line, i) => (
+              <p key={i} className={i > 0 ? 'mt-2' : ''}>{line}</p>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
